@@ -34,7 +34,24 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString().replace("; wv", ""));
         android.webkit.CookieManager.getInstance()
                 .setAcceptThirdPartyCookies(web, true);
-        web.setWebViewClient(new WebViewClient() {
+        web.setWebViewClient(new WebViewClient() {            
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(
+                    WebView v, WebResourceRequest r) {
+                String host = r.getUrl().getHost();
+                String[] ads = {"doubleclick.net", "googlesyndication.com",
+                        "googleadservices.com", "an.yandex.ru",
+                        "yandexadexchange.net", "adfox.ru", "adriver.ru",
+                        "mgid.com", "marketgid.com"};
+                for (String ad : ads) {
+                    if (host != null && (host.equals(ad) || host.endsWith("." + ad))) {
+                        return new android.webkit.WebResourceResponse(
+                                "text/plain", "utf-8",
+                                new java.io.ByteArrayInputStream(new byte[0]));
+                    }
+                }
+                return null;
+            }
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 // Переходы на чужие сайты (обычно реклама) блокируются

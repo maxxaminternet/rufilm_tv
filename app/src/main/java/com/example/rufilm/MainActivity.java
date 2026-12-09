@@ -34,7 +34,18 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString().replace("; wv", ""));
         android.webkit.CookieManager.getInstance()
                 .setAcceptThirdPartyCookies(web, true);
-        web.setWebViewClient(new WebViewClient() {            
+        web.setWebViewClient(new WebViewClient() {              
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                v.evaluateJavascript(
+                    "setInterval(function(){"
+                    + "if(document.fullscreenElement)return;"
+                    + "document.querySelectorAll('body *').forEach(function(e){"
+                    + "if(getComputedStyle(e).position==='fixed'"
+                    + "&&(e.matches('iframe,video')||e.querySelector('iframe,video')))"
+                    + "e.remove();"
+                    + "});},1500);", null);
+            }          
             @Override
             public android.webkit.WebResourceResponse shouldInterceptRequest(
                     WebView v, WebResourceRequest r) {
